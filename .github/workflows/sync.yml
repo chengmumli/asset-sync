@@ -1,0 +1,23 @@
+name: อัปเดตราคา Asset
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"   # ทุก 15 นาที (GitHub อาจช้าไปบ้างไม่กี่นาที)
+  workflow_dispatch: {}       # กดรันเองได้ในแท็บ Actions
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: ดึงราคาแล้วเขียนลง Lark
+        env:
+          LARK_APP_ID: ${{ secrets.LARK_APP_ID }}
+          LARK_APP_SECRET: ${{ secrets.LARK_APP_SECRET }}
+          LARK_APP_TOKEN: ${{ secrets.LARK_APP_TOKEN }}
+          LARK_ASSET_TABLE: ${{ secrets.LARK_ASSET_TABLE }}
+        run: python sync_prices.py
